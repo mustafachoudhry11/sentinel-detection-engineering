@@ -1,0 +1,8 @@
+TimeGenerated,UserPrincipalName,IPAddress,ResultType,AppDisplayName,Location,Scenario
+2026-12-01T09:00:00Z,alex.demo@example.test,192.0.2.10,50126,Demo Portal,Dublin,Repeated failed sign-ins
+2026-12-01T09:01:00Z,alex.demo@example.test,192.0.2.10,50126,Demo Portal,Dublin,Repeated failed sign-ins
+2026-12-01T09:02:00Z,alex.demo@example.test,192.0.2.10,50126,Demo Portal,Dublin,Repeated failed sign-ins
+2026-12-01T09:03:00Z,alex.demo@example.test,192.0.2.10,50126,Demo Portal,Dublin,Repeated failed sign-ins
+2026-12-01T09:04:00Z,alex.demo@example.test,192.0.2.10,50126,Demo Portal,Dublin,Repeated failed sign-ins
+2026-12-01T09:05:00Z,alex.demo@example.test,192.0.2.10,0,Demo Portal,Dublin,Success after failures
+2026-12-01T10:00:00Z,sam.demo@example.test,198.51.100.20,0,Demo Portal,Cork,Benign successful sign-in
