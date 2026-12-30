@@ -1,0 +1,30 @@
+// Detection: Repeated failed sign-ins
+// Data source: Microsoft Entra ID SigninLogs
+// ATT&CK: T1110 - Brute Force
+// Purpose: Find accounts with repeated failed interactive sign-in attempts.
+// Validate ResultType semantics and tune thresholds for your tenant.
+
+let lookback = 1h;
+let minimumFailures = 8;
+SigninLogs
+| where TimeGenerated >= ago(lookback)
+| where ResultType != "0"
+| summarize
+    FailureCount = count(),
+    FirstFailure = min(TimeGenerated),
+    LastFailure = max(TimeGenerated),
+    SourceIPs = make_set(IPAddress, 20),
+    Applications = make_set(AppDisplayName, 10)
+    by UserPrincipalName
+| where FailureCount >= minimumFailures
+| extend DetectionName = "Repeated failed sign-ins"
+| project
+    TimeGenerated = LastFailure,
+    DetectionName,
+    UserPrincipalName,
+    FailureCount,
+    FirstFailure,
+    LastFailure,
+    SourceIPs,
+    Applications
+| order by FailureCount desc
