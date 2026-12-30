@@ -1,0 +1,48 @@
+// Detection: Successful sign-in following repeated failures
+// Data source: Microsoft Entra ID SigninLogs
+// ATT&CK: T1078 - Valid Accounts; T1110 - Brute Force
+// Purpose: Identify a successful sign-in after multiple recent failures.
+// This is a triage signal, not proof of account compromise.
+
+let lookback = 2h;
+let failureThreshold = 5;
+let signins = materialize(
+    SigninLogs
+    | where TimeGenerated >= ago(lookback)
+    | project TimeGenerated, UserPrincipalName, IPAddress, ResultType,
+              AppDisplayName, Location, ConditionalAccessStatus
+);
+let failures =
+    signins
+    | where ResultType != "0"
+    | summarize
+        FailureCount = count(),
+        FirstFailure = min(TimeGenerated),
+        LastFailure = max(TimeGenerated),
+        FailureIPs = make_set(IPAddress, 20)
+        by UserPrincipalName
+    | where FailureCount >= failureThreshold;
+let successes =
+    signins
+    | where ResultType == "0"
+    | project UserPrincipalName, SuccessTime = TimeGenerated,
+              SuccessIP = IPAddress, AppDisplayName, Location,
+              ConditionalAccessStatus;
+failures
+| join kind=inner successes on UserPrincipalName
+| where SuccessTime between (LastFailure .. LastFailure + 30m)
+| extend DetectionName = "Successful sign-in after repeated failures"
+| project
+    TimeGenerated = SuccessTime,
+    DetectionName,
+    UserPrincipalName,
+    FailureCount,
+    FirstFailure,
+    LastFailure,
+    SuccessTime,
+    FailureIPs,
+    SuccessIP,
+    AppDisplayName,
+    Location,
+    ConditionalAccessStatus
+| order by SuccessTime desc
